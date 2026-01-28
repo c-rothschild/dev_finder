@@ -2,6 +2,7 @@ import requests
 import time
 import pandas as pd
 from tqdm.notebook import tqdm
+import sqlite3
 
 def get_github_users_by_node_ids_query(node_ids, api_token, max_retries=5):
     """
@@ -205,3 +206,19 @@ def add_users_to_df(df, users):
         how='left'
     )
     return results_df
+
+def get_users_from_db(db_filepath, developer_ids):
+    conn = sqlite3.connect(db_filepath)
+    cur = conn.cursor()
+
+    placeholders = ','.join('?' * len(developer_ids))
+
+    cur.execute(f"""
+        SELECT * FROM user_info
+        WHERE canonical_developer_id IN ({placeholders})
+    """, developer_ids)
+
+    rows = [dict(row) for row in cur.fetchall()]
+
+    conn.close()
+
