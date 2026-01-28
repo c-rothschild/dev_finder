@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Finder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2.5em;
+        }
+
+        .search-form {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .required {
+            color: #e74c3c;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading-container {
+            display: none;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .loading-container.active {
+            display: block;
+        }
+
+        .progress-bar-container {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 30px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .progress-step {
+            color: #667eea;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+
+        .error-message {
+            background: #fee;
+            border: 2px solid #e74c3c;
+            color: #c0392b;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        .results-container {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .results-container.active {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .results-count {
+            color: #555;
+            font-size: 18px;
+        }
+
+        .export-btn {
+            background: #28a745;
+            padding: 10px 20px;
+            font-size: 14px;
+            width: auto;
+            margin: 0;
+        }
+
+        .export-btn:hover:not(:disabled) {
+            background: #218838;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 8px 16px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination .page-info {
+            color: #555;
+            font-size: 14px;
+        }
+
+        .empty-cell {
+            color: #999;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Developer Finder</h1>
+
+        <form id="searchForm" class="search-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="ecosystem">Ecosystem <span class="required">*</span></label>
+                    <select id="ecosystem" name="ecosystem" required>
+                        <option value="">Select an ecosystem</option>
+                        {% for eco in ecosystems %}
+                        <option value="{{ eco }}">{{ eco }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="min_tenure_days">Minimum Tenure (Days) <span class="required">*</span></label>
+                    <input type="number" id="min_tenure_days" name="min_tenure_days" min="1" required placeholder="e.g., 365">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="target_rank">Contribution Rank</label>
+                    <select id="target_rank" name="target_rank">
+                        <option value="full_time">Full-time</option>
+                        <option value="part_time">Part-time</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="target_country">Country</label>
+                    <select id="target_country" name="target_country">
+                        <option value="">All Countries</option>
+                        <option value="United States">United States</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn" id="searchBtn">
+                ▶ Search Developers
+            </button>
+        </form>
+
+        <div id="errorMessage" class="error-message"></div>
+
+        <div id="loadingContainer" class="loading-container">
+            <div class="progress-info">
+                <span id="progressText">0%</span>
+                <span id="candidatesCount">0 candidates found</span>
+            </div>
+            <div class="progress-bar-container">
+                <div id="progressBar" class="progress-bar" style="width: 0%">0%</div>
+            </div>
+            <div id="progressStep" class="progress-step">Ready to search...</div>
+        </div>
+
+        <div id="resultsContainer" class="results-container">
+            <div class="results-header">
+                <div class="results-count" id="resultsCount"></div>
+                <button class="btn export-btn" id="exportBtn">📥 Export CSV</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table id="resultsTable">
+                    <thead>
+                        <tr>
+                            <th>Login</th>
+                            <th>Name</th>
+                            <th>Tenure Days</th>
+                            <th>Company</th>
+                            <th>Location</th>
+                            <th>URL</th>
+                            <th>Email</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody">
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentTaskId = null;
+        let currentResults = [];
+        let currentPage = 1;
+        const resultsPerPage = 50;
+
+        const form = document.getElementById('searchForm');
+        const searchBtn = document.getElementById('searchBtn');
+        const loadingContainer = document.getElementById('loadingContainer');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const errorMessage = document.getElementById('errorMessage');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const progressStep = document.getElementById('progressStep');
+        const candidatesCount = document.getElementById('candidatesCount');
+        const resultsBody = document.getElementById('resultsBody');
+        const resultsCount = document.getElementById('resultsCount');
+        const pagination = document.getElementById('pagination');
+        const exportBtn = document.getElementById('exportBtn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Reset UI
+            errorMessage.classList.remove('active');
+            resultsContainer.classList.remove('active');
+            loadingContainer.classList.add('active');
+            searchBtn.disabled = true;
+            searchBtn.textContent = '⏳ Searching...';
+            
+            const formData = {
+                ecosystem: document.getElementById('ecosystem').value,
+                min_tenure_days: parseInt(document.getElementById('min_tenure_days').value),
+                target_rank: document.getElementById('target_rank').value,
+                target_country: document.getElementById('target_country').value || null
+            };
+
+            try {
+                // Start search
+                const response = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to start search');
+                }
+
+                const data = await response.json();
+                currentTaskId = data.task_id;
+                currentPage = 1;
+
+                // Start polling for progress
+                pollProgress();
+            } catch (error) {
+                showError(error.message);
+                loadingContainer.classList.remove('active');
+                searchBtn.disabled = false;
+                searchBtn.textContent = '▶ Search Developers';
+            }
+        });
+
+        async function pollProgress() {
+            if (!currentTaskId) return;
+
+            try {
+                const response = await fetch(`/api/progress/${currentTaskId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to get progress');
+                }
+
+                const progress = await response.json();
+
+                // Update progress UI
+                progressBar.style.width = `${progress.progress}%`;
+                progressBar.textContent = `${progress.progress}%`;
+                progressText.textContent = `${progress.progress}%`;
+                progressStep.textContent = progress.step || 'Processing...';
+                candidatesCount.textContent = `${progress.candidates_found || 0} candidates found`;
+
+                if (progress.status === 'complete') {
+                    // Fetch results
+                    await fetchResults();
+                } else if (progress.status === 'error') {
+                    showError(progress.error || 'An error occurred');
+                    loadingContainer.classList.remove('active');
+                    searchBtn.disabled = false;
+                    searchBtn.textContent = '▶ Search Developers';
+                } else {
+                    // Continue polling
+                    setTimeout(pollProgress, 500);
+                }
+            } catch (error) {
+                showError(error.message);
+                loadingContainer.classList.remove('active');
+                searchBtn.disabled = false;
+                searchBtn.textContent = '▶ Search Developers';
+            }
+        }
+
+        async function fetchResults() {
+            try {
+                const response = await fetch(`/api/results/${currentTaskId}`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch results');
+                }
+
+                const data = await response.json();
+                currentResults = data.results || [];
+                
+                loadingContainer.classList.remove('active');
+                displayResults();
+                searchBtn.disabled = false;
+                searchBtn.textContent = '▶ Search Developers';
+            } catch (error) {
+                showError(error.message);
+                loadingContainer.classList.remove('active');
+                searchBtn.disabled = false;
+                searchBtn.textContent = '▶ Search Developers';
+            }
+        }
+
+        function displayResults() {
+            if (currentResults.length === 0) {
+                resultsBody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: #999;">No results found</td></tr>';
+                resultsCount.textContent = '0 results';
+                pagination.innerHTML = '';
+                resultsContainer.classList.add('active');
+                return;
+            }
+
+            resultsCount.textContent = `${currentResults.length} result${currentResults.length !== 1 ? 's' : ''}`;
+
+            // Pagination
+            const totalPages = Math.ceil(currentResults.length / resultsPerPage);
+            const start = (currentPage - 1) * resultsPerPage;
+            const end = start + resultsPerPage;
+            const pageResults = currentResults.slice(start, end);
+
+            // Display results
+            resultsBody.innerHTML = pageResults.map(row => `
+                <tr>
+                    <td>${escapeHtml(row.login || '') || '<span class="empty-cell">—</span>'}</td>
+                    <td>${escapeHtml(row.name || '') || '<span class="empty-cell">—</span>'}</td>
+                    <td>${row.tenure_days || '<span class="empty-cell">—</span>'}</td>
+                    <td>${escapeHtml(row.company || '') || '<span class="empty-cell">—</span>'}</td>
+                    <td>${escapeHtml(row.location || '') || '<span class="empty-cell">—</span>'}</td>
+                    <td>${row.url ? `<a href="${escapeHtml(row.url)}" target="_blank">${escapeHtml(row.url)}</a>` : '<span class="empty-cell">—</span>'}</td>
+                    <td>${row.email ? `<a href="mailto:${escapeHtml(row.email)}">${escapeHtml(row.email)}</a>` : '<span class="empty-cell">—</span>'}</td>
+                </tr>
+            `).join('');
+
+            // Display pagination
+            if (totalPages > 1) {
+                pagination.innerHTML = `
+                    <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>← Previous</button>
+                    <span class="page-info">Page ${currentPage} of ${totalPages}</span>
+                    <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>Next →</button>
+                `;
+            } else {
+                pagination.innerHTML = '';
+            }
+
+            resultsContainer.classList.add('active');
+        }
+
+        function changePage(page) {
+            const totalPages = Math.ceil(currentResults.length / resultsPerPage);
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            displayResults();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.changePage = changePage;
+
+        exportBtn.addEventListener('click', () => {
+            if (currentTaskId) {
+                window.location.href = `/api/export/${currentTaskId}`;
+            }
+        });
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('active');
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
